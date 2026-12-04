@@ -1,4 +1,4 @@
-use athena::{Array, LocalDate, LocalDateTime, LocalTime, Number, Object, XffValue, xff};
+use athena::{Array, LocalDate, LocalDateTime, LocalTime, Number, Object, XffSerde, XffValue, xff};
 use horae::Utc;
 use nemesis::{NemesisError, NemesisResultExt};
 
@@ -978,8 +978,9 @@ fn parse_toml_number_or_datetime(
             .add_ctx(format!("Line number: {line_number}")));
         }
     }
+
     if let Some(date_time) = Utc::from_rfc3339(&tmp_buf) {
-        *out = Some(date_time.to_xffvalue());
+        *out = Some(date_time.to_xff());
         return Ok(());
     }
     if let Ok(local_date_time) = LocalDateTime::try_from(tmp_buf.as_str()) {

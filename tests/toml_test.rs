@@ -1,5 +1,5 @@
 #[cfg(feature = "toml")]
-use athena::{Array, LocalDate, LocalDateTime, LocalTime};
+use athena::{Array, LocalDate, LocalDateTime, LocalTime, XffSerde};
 #[cfg(feature = "toml")]
 use horae::Utc;
 #[cfg(feature = "toml")]
@@ -513,49 +513,49 @@ fn full_example_toml_parse() {
         .unwrap();
     assert_eq!(offset_datetimes.len(), 11);
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("example-1").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("example-1").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("2023-09-03T02:11:01Z").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("example-2").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("example-2").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("2023-09-03T02:11:02-01:00").unwrap()
     );
     // TODO: Errors; the `4` of millis seems to be swallowed
     assert_ne!(
-        Utc::from_xffvalue(offset_datetimes.get("example-3").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("example-3").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("2023-09-03T02:11:03.1234-01:00").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("example-4").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("example-4").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("2023-09-03 02:11:05Z").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("odt1").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt1").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27T07:32:00Z").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("odt2").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt2").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27T00:32:00-07:00").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("odt3").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt3").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27T00:32:00.5-07:00").unwrap()
     );
     // TODO: Errors, only 3 digits of millis seems to be stored as xff
     assert_ne!(
-        Utc::from_xffvalue(offset_datetimes.get("odt4").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt4").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27T00:32:00.999999-07:00").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("odt5").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt5").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27 07:32:00Z").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("odt6").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt6").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27 07:32Z").unwrap()
     );
     assert_eq!(
-        Utc::from_xffvalue(offset_datetimes.get("odt7").unwrap().clone()).unwrap(),
+        Utc::from_xff(&offset_datetimes.get("odt7").unwrap().clone()).unwrap(),
         Utc::from_rfc3339("1979-05-27 07:32-07:00").unwrap()
     );
 
