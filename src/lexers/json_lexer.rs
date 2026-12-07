@@ -11,8 +11,8 @@ use athena::{Array, Number, Object, XffValue};
 
 use crate::{
     errors::{
-        json_error::{JsonError, JsonParseError},
         MawuInternalError,
+        json_error::{JsonError, JsonParseError},
     },
     utils::{
         file_handling::read_file, is_digit, is_end_of_primitive_value,
@@ -25,19 +25,21 @@ pub fn json_lexer(file_contents: VecDeque<char>) -> Result<XffValue, nemesis::Ne
         Ok(XffValue::default())
     } else {
         let contents_store: Rc<Mutex<VecDeque<char>>> = Rc::new(Mutex::new(file_contents));
-        let res = if let Ok(mut contents) = contents_store.try_lock() {
+
+        if let Ok(mut contents) = contents_store.try_lock() {
             json_value_lexer(&mut contents)
         } else {
             Err(nemesis::NemesisError::new(
                 "mawu::lexers::json_lexer",
                 MawuInternalError::UnableToLockMasterMutex,
             ))
-        };
-        res
+        }
     }
 }
 
-fn json_value_lexer(file_contents: &mut MutexGuard<VecDeque<char>>) -> Result<XffValue, nemesis::NemesisError> {
+fn json_value_lexer(
+    file_contents: &mut MutexGuard<VecDeque<char>>,
+) -> Result<XffValue, nemesis::NemesisError> {
     while file_contents.front().is_some() {
         let this_char = file_contents.pop_front().unwrap();
         // Ignore whitespace
@@ -113,7 +115,9 @@ fn json_value_lexer(file_contents: &mut MutexGuard<VecDeque<char>>) -> Result<Xf
             // Invalid JSON Grammar
             return Err(nemesis::NemesisError::new(
                 "mawu::lexers::json_lexer",
-                JsonError::ParseError(JsonParseError::InvalidStructuralToken(this_char.to_string())),
+                JsonError::ParseError(JsonParseError::InvalidStructuralToken(
+                    this_char.to_string(),
+                )),
             ));
         } else if this_char == '\"' {
             // string
@@ -181,7 +185,9 @@ fn json_object_lexer(
     }
 }
 
-fn json_array_lexer(file_contents: &mut MutexGuard<VecDeque<char>>) -> Result<XffValue, nemesis::NemesisError> {
+fn json_array_lexer(
+    file_contents: &mut MutexGuard<VecDeque<char>>,
+) -> Result<XffValue, nemesis::NemesisError> {
     let mut binding_array: Array = Default::default();
     while file_contents.front() != Some(&']') && file_contents.front().is_some() {
         if is_whitespace(file_contents.front().unwrap()) {
@@ -284,9 +290,9 @@ fn json_string_lexer(
                             } else {
                                 return Err(nemesis::NemesisError::new(
                                     "mawu::lexers::json_lexer",
-                                    JsonError::ParseError(JsonParseError::InvalidEscapeSequence(format!(
-                                        "{character}{next_char}"
-                                    ))),
+                                    JsonError::ParseError(JsonParseError::InvalidEscapeSequence(
+                                        format!("{character}{next_char}"),
+                                    )),
                                 ));
                             }
                             continue;
@@ -327,7 +333,9 @@ fn json_string_lexer(
             } else if character == '\"' {
                 return Err(nemesis::NemesisError::new(
                     "mawu::lexers::json_lexer",
-                    JsonError::ParseError(JsonParseError::InvalidEscapeSequence(format!("{character}"))),
+                    JsonError::ParseError(JsonParseError::InvalidEscapeSequence(format!(
+                        "{character}"
+                    ))),
                 ));
             } else {
                 string.push(character);

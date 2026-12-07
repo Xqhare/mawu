@@ -167,7 +167,7 @@ pub fn serialize_json(
                 if i != 0 {
                     out.push_str(", ");
                 }
-                out.push_str(&format!("\"0x{:02x}\"", byte));
+                out.push_str(&format!("\"0x{byte:02x}\""));
             }
             out.push(']');
         }

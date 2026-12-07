@@ -10,11 +10,11 @@ pub enum MawuValue {
     CSVObject(Vec<HashMap<String, XffValue>>),
     /// Only used to hold a headless CSV file
     CSVArray(Vec<Vec<XffValue>>),
-    /// XffValue variant Object
+    /// `XffValue` variant Object
     Object(athena::Object),
-    /// XffValue variant OrderedObject
+    /// `XffValue` variant `OrderedObject`
     OrderedObject(athena::OrderedObject),
-    /// XffValue variant Table
+    /// `XffValue` variant Table
     Table(athena::Table),
 }
 

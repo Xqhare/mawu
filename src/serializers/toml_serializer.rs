@@ -59,7 +59,8 @@ fn is_bare_key(key: &str) -> bool {
     if key.is_empty() {
         return false;
     }
-    key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    key.chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
 fn format_toml_key(key: &str) -> String {
@@ -83,7 +84,9 @@ fn serialize_simple_value_to_toml_string(value: &XffValue) -> Result<String, Nem
             "mawu::serializers::toml_serializer::serialize_simple_value",
             TomlWriteError::NotTOMLType("Null values are not supported in TOML".to_string()),
         )),
-        XffValue::Ascii(s) | XffValue::String(s) => Ok(format!("\"{}\"", escape_toml_string(&s.to_string()))),
+        XffValue::Ascii(s) | XffValue::String(s) => {
+            Ok(format!("\"{}\"", escape_toml_string(&s.to_string())))
+        }
         XffValue::Boolean(b) => Ok(b.to_string()),
         XffValue::Number(num) => match num {
             Number::Unsigned(u) => Ok(u.to_string()),
@@ -109,7 +112,10 @@ fn serialize_simple_value_to_toml_string(value: &XffValue) -> Result<String, Nem
         XffValue::NegInfinity => Ok("-inf".to_string()),
         _ => Err(NemesisError::new(
             "mawu::serializers::toml_serializer::serialize_simple_value",
-            TomlWriteError::NotTOMLType(format!("Value type {:?} cannot be serialized as a simple value", value)),
+            TomlWriteError::NotTOMLType(format!(
+                "Value type {:?} cannot be serialized as a simple value",
+                value
+            )),
         )),
     }
 }
@@ -126,7 +132,7 @@ fn serialize_array_to_toml(
     let next_whitespace = (spaces as usize).saturating_mul(next_depth as usize);
 
     let is_pretty = spaces > 0;
-    
+
     out.push_str(&make_whitespace(current_whitespace));
     out.push_str(&format_toml_key(key));
     out.push_str(" = [");
@@ -141,7 +147,7 @@ fn serialize_array_to_toml(
         }
         let serialized = serialize_simple_value_to_toml_string(v)?;
         out.push_str(&serialized);
-        
+
         if i < arr.len() - 1 {
             out.push(',');
             if is_pretty {
@@ -243,7 +249,7 @@ fn serialize_object_to_toml(
                     let ord_obj = row
                         .as_ordered_object()
                         .expect("Row is always returned as an OrderedObject");
-                    
+
                     let mut row_obj = Object::new();
                     for (sub_k, sub_v) in ord_obj.iter() {
                         row_obj.insert(sub_k.clone(), sub_v.clone());
@@ -273,7 +279,9 @@ fn serialize_object_to_toml(
                         _ => {
                             return Err(NemesisError::new(
                                 "mawu::serializers::toml_serializer::serialize_object_to_toml",
-                                TomlWriteError::NotTOMLType("Array of tables must contain only objects/tables".to_string()),
+                                TomlWriteError::NotTOMLType(
+                                    "Array of tables must contain only objects/tables".to_string(),
+                                ),
                             ));
                         }
                     }

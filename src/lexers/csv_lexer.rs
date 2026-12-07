@@ -188,20 +188,24 @@ fn make_head(
             } else {
                 let mut value: String = content.to_string();
                 while file_contents.front() != Some(&',')
-                    && !is_newline(file_contents.front().ok_or_else(|| nemesis::NemesisError::new(
-                        "mawu::lexers::csv_lexer",
-                        CsvError::ParseError(CsvParseError::UnexpectedNewline),
-                    ))?)
+                    && !is_newline(file_contents.front().ok_or_else(|| {
+                        nemesis::NemesisError::new(
+                            "mawu::lexers::csv_lexer",
+                            CsvError::ParseError(CsvParseError::UnexpectedNewline),
+                        )
+                    })?)
                 {
                     if let Some(t) = file_contents.pop_front() {
                         let mut entry = t.to_string();
                         while file_contents.front() != Some(&',')
-                            && !is_newline(file_contents.front().ok_or_else(|| nemesis::NemesisError::new(
-                                "mawu::lexers::csv_lexer",
-                                CsvError::ParseError(CsvParseError::UnrecognizedHeader(
-                                    String::new(),
-                                )),
-                            ))?)
+                            && !is_newline(file_contents.front().ok_or_else(|| {
+                                nemesis::NemesisError::new(
+                                    "mawu::lexers::csv_lexer",
+                                    CsvError::ParseError(CsvParseError::UnrecognizedHeader(
+                                        String::new(),
+                                    )),
+                                )
+                            })?)
                         {
                             if let Some(g) = file_contents.pop_front() {
                                 entry.push(g);
